@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#110e09" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Schatzkarte">
+  <meta name="description" content="Dein Vermögen auf einen Blick – selbst gehostet">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Schatzkarte</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/js/theme-init.js"></script>
+</head>
+<body>
+  <!-- Anmeldung und Einrichtung werden hier gezeichnet -->
+  <div id="auth" class="auth" hidden></div>
+
+  <div id="shell" class="shell" hidden>
+    <header class="topbar">
+      <div>
+        <p class="brand">Schatzkarte</p>
+        <h1 id="viewTitle">Übersicht</h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="discreetBtn" class="icon-btn" type="button" aria-label="Beträge verbergen" aria-pressed="false"><svg aria-hidden="true"><use href="/icons.svg#i-eye"></use></svg></button>
+      </div>
+    </header>
+    <main id="view" class="view"></main>
+  </div>
+
+  <button id="fab" class="fab" type="button" hidden></button>
+
+  <nav id="tabbar" class="tabbar" aria-label="Bereiche" hidden>
+    <a href="#uebersicht" data-tab="uebersicht"><svg aria-hidden="true"><use href="/icons.svg#i-chart-pie"></use></svg><span>Übersicht</span></a>
+    <a href="#vermoegen" data-tab="vermoegen"><svg aria-hidden="true"><use href="/icons.svg#i-wallet"></use></svg><span>Vermögen</span></a>
+    <a href="#sparen" data-tab="sparen"><svg aria-hidden="true"><use href="/icons.svg#i-piggy-bank"></use></svg><span>Sparen</span></a>
+    <a href="#prognose" data-tab="prognose"><svg aria-hidden="true"><use href="/icons.svg#i-trending-up"></use></svg><span>Prognose</span></a>
+    <a href="#mehr" data-tab="mehr"><svg aria-hidden="true"><use href="/icons.svg#i-ellipsis"></use></svg><span>Mehr</span></a>
+  </nav>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Ein Bottom-Sheet für alle Formulare; der Inhalt wird per JavaScript eingesetzt -->
+  <dialog id="sheet" class="sheet"><div class="sheet-inner"><div class="sheet-grip"></div><div id="sheetContent"></div></div></dialog>
+
+  <dialog id="confirmDialog" class="confirm">
+    <h2 id="confirmTitle">Bist du sicher?</h2>
+    <p id="confirmText"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-ghost" id="confirmCancel">Abbrechen</button>
+      <button type="button" class="btn btn-primary" id="confirmOk">Ja</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

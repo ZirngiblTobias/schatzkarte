@@ -1,0 +1,114 @@
+// Einstiegspunkt der Browser-Demo (gebündelt von demo/build.mjs).
+
+import initSqlJs from 'sql.js/dist/sql-wasm-browser.js';
+import wasmBinary from 'sql.js/dist/sql-wasm-browser.wasm';
+import Database from 'better-sqlite3';
+import { createDemoServer } from './server.js';
+import { seedDemo } from './seed.js';
+
+const DB_KEY = 'schatzkarte-demo-db-v1';
+const COOKIE_KEY = 'schatzkarte-demo-cookie-v1';
+
+const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch {
+      /* ohne localStorage läuft die Demo trotzdem – nur ohne Speichern */
+    }
+  }
+};
+
+const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+function toBase64(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
+let saveTimer = null;
+const scheduleSave = (db) => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => storage.set(DB_KEY, toBase64(db.export())), 300);
+};
+
+function demoToast(message) {
+  const box = document.createElement('div');
+  box.className = 'toast show';
+  box.textContent = message;
+  document.getElementById('toasts').append(box);
+  setTimeout(() => box.remove(), 4000);
+}
+
+async function start() {
+  const SQL = await initSqlJs({ wasmBinary });
+  const saved = storage.get(DB_KEY);
+  const cookieStore = { loadCookie: () => storage.get(COOKIE_KEY), saveCookie: (c) => storage.set(COOKIE_KEY, c) };
+
+  let server;
+  let fresh = !saved;
+  try {
+    Database.configure(SQL, saved ? fromBase64(saved) : null);
+    server = createDemoServer(cookieStore);
+  } catch (err) {
+    console.warn('Gespeicherte Demo-Daten unbrauchbar, starte neu.', err);
+    Database.configure(SQL, null);
+    storage.set(COOKIE_KEY, '');
+    server = createDemoServer(cookieStore);
+    fresh = true;
+  }
+
+  const call = (method, url, body) => server.handle(method, url, body);
+  if (fresh) seedDemo(call, server.today()); // bleibt danach angemeldet
+  server.db.onChange = () => scheduleSave(server.db);
+  scheduleSave(server.db);
+  // Beim Verlassen/Neuladen sofort speichern, nicht erst nach der Verzögerung
+  window.addEventListener('pagehide', () => {
+    clearTimeout(saveTimer);
+    storage.set(DB_KEY, toBase64(server.db.export()));
+  });
+
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input.url;
+    if (!new URL(url, location.href).pathname.startsWith('/api/')) return realFetch(input, init);
+    const method = (init.method || 'GET').toUpperCase();
+    const result = call(method, url, init.body ? JSON.parse(init.body) : undefined);
+    if (result.status === 204) return new Response(null, { status: 204 });
+    return new Response(JSON.stringify(result.body), { status: result.status, headers: { 'Content-Type': 'application/json' } });
+  };
+
+  // Downloads und Datei-Upload gehen im Vorschaufenster nicht
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('#backupBtn, #restoreBtn, #csvPositions, #csvHistory')) {
+        e.stopPropagation();
+        e.preventDefault();
+        demoToast('In der Demo deaktiviert – auf deinem Server funktioniert das.');
+      }
+    },
+    true
+  );
+
+  document.getElementById('demoReset')?.addEventListener('click', () => {
+    storage.set(DB_KEY, '');
+    storage.set(COOKIE_KEY, '');
+    location.reload();
+  });
+
+  await import('../public/js/main.js');
+}
+
+start().catch((err) => {
+  console.error(err);
+  document.body.insertAdjacentHTML('afterbegin', '<p style="padding:16px;color:#d23f4d;font-family:sans-serif">Die Demo konnte nicht gestartet werden.</p>');
+});

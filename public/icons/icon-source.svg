@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcc33"/>
+      <stop offset="1" stop-color="#e07800"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.25" cy="0.15" r="0.9">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- Funkeln -->
+  <path d="M762 196 C770 246 786 262 836 270 C786 278 770 294 762 344 C754 294 738 278 688 270 C738 262 754 246 762 196 Z" fill="#ffffff"/>
+  <path d="M854 356 C858 380 866 388 890 392 C866 396 858 404 854 428 C850 404 842 396 818 392 C842 388 850 380 854 356 Z" fill="#ffffff" opacity="0.85"/>
+
+  <!-- Schatten -->
+  <ellipse cx="512" cy="830" rx="296" ry="30" fill="#7a3f00" opacity="0.3"/>
+
+  <!-- Truhe: gewölbter Deckel -->
+  <path d="M220 480 C220 372 320 300 512 300 C704 300 804 372 804 480 L804 500 L220 500 Z" fill="#ffffff"/>
+  <!-- Truhe: Korpus (weich abgerundet) -->
+  <path d="M220 528 L804 528 L804 756 C804 790 778 814 744 814 L280 814 C246 814 220 790 220 756 Z" fill="#ffffff"/>
+
+  <!-- Beschläge -->
+  <rect x="318" y="316" width="44" height="184" rx="14" fill="#ffd77a"/>
+  <rect x="662" y="316" width="44" height="184" rx="14" fill="#ffd77a"/>
+  <rect x="318" y="528" width="44" height="286" fill="#ffd77a"/>
+  <rect x="662" y="528" width="44" height="286" fill="#ffd77a"/>
+
+  <!-- Schloss -->
+  <rect x="446" y="452" width="132" height="152" rx="34" fill="#e07800"/>
+  <circle cx="512" cy="512" r="20" fill="#ffffff"/>
+  <path d="M502 520 L522 520 L528 566 L496 566 Z" fill="#ffffff"/>
+</svg>

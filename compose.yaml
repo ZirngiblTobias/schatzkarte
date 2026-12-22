@@ -1,0 +1,19 @@
+services:
+  schatzkarte:
+    build: .
+    container_name: schatzkarte
+    restart: unless-stopped
+    ports:
+      # Standard: nur an die in .env eingetragene IP binden (z. B. LAN-IP des Servers).
+      - "${BIND_IP:-0.0.0.0}:${APP_PORT:-3000}:3000"
+    environment:
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Berlin}
+      # Nur auf true setzen, wenn Schatzkarte per HTTPS erreichbar ist (z. B. hinter einem Reverse-Proxy)
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes:
+      - data:/data
+
+volumes:
+  data:
+    name: ${DATA_VOLUME:-schatzkarte_data}
